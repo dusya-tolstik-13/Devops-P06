@@ -3,8 +3,7 @@
   hosts: webservers
   remote_user: runner
   become: true
-  become_method: sudo
-  gather_facts: no
+  gather_facts: false
 
   vars:
     sites:
@@ -13,7 +12,8 @@
       - "mehmat.ru"
 
   roles:
-    - nginx-vhosts
+    - nginx_vhosts
+
 - name: Play to update local hosts file
   hosts: localhost
   become: true
@@ -25,13 +25,14 @@
       - "mehmat.ru"
 
   tasks:
-    - ansible.builtin.debug:
+    - name: Show webserver addresses
+      ansible.builtin.debug:
         msg: "{{ item }}"
       loop: "{{ groups['webservers'] }}"
 
     - name: Build hosts file
-      blockinfile:
-        dest: /etc/hosts
+      ansible.builtin.blockinfile:
+        path: /etc/hosts
         block: |
           {% for host_ip in groups['webservers'] %}
           {% for host_name in sites %}
